@@ -1,6 +1,7 @@
 #include "main.h"
 #include "config.hpp"
 #include "pros/misc.h"
+#include <vector>
 
 /**
  * Runs initialization code. This occurs as soon as the program is started.
@@ -93,6 +94,8 @@ void opcontrol() {
 	// right arrow: arm down
 
 	bool macro = true;
+	int level = 0;
+	std::vector<int> levels = {192, 288, 576, 864};
 
 	while (true) {
 
@@ -123,7 +126,11 @@ void opcontrol() {
 		
 		if (macro) {
 			if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
-				if (arm.get_position() < 570) {
+				if (level == 0) {
+					arm.move_absolute(192, 100);
+				} else if (level == 1) {
+					arm.move_absolute(288, 100);
+				} else if (arm.get_position() >= 570) {
 					arm.move_absolute(576, 100);
 				} else if (arm.get_position() >= 570) {
 					arm.move_absolute(864, 100);
