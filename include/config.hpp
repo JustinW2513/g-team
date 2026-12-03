@@ -13,25 +13,20 @@ namespace config {
     inline const std::initializer_list<int8_t> right_motor_ports = {-1, -12, };
     inline const std::initializer_list<int8_t> left_motor_ports = {8, 15};
 
-    
-    inline const int8_t intake_motor_port = 11; // Intake
-    inline const std::initializer_list<int8_t> cascade_motor_ports = {4, -6}; // Cascade
-    inline const std::initializer_list<int8_t> claw_motor_ports = {11, 13}; // Claw
-    inline const int8_t arm_motor_port = 14; // Arm
+    // Intake
+    inline const int8_t intake_motor_port = 11;
 
-    inline const char upright_ADI = 'A';
-    //inline const char wing_ADI = 'F';
-    //inline const char middle_goal_top_ADI = 'H';
-    //inline const char middle_goal_bottom_ADI = 'A';
+    // Arm
+    inline const std::initializer_list<int8_t> cascade_motor_ports = {4, -6}; // Cascade
+    inline const int8_t arm_motor_port = 14; // Arm
+    inline const int8_t claw_motor_ports = 5; // Claw
+
 
     // Odom
     inline const int8_t imu_port = 20;
-    inline const int8_t vertical_encoder_1_port = 20;
-    inline const double vertical_wheel_1_diameter = lemlib::Omniwheel::NEW_2;
-    inline const double vertical_wheel_1_distance = 0;
-    inline const int8_t vertical_encoder_2_port = 20;
-    inline const double vertical_wheel_2_diameter = lemlib::Omniwheel::NEW_2;
-    inline const double vertical_wheel_2_distance = 0;
+    inline const int8_t vertical_encoder_port = 20;
+    inline const double vertical_wheel_diameter = lemlib::Omniwheel::NEW_2;
+    inline const double vertical_wheel_distance = 0;
     inline const int8_t horizontal_encoder_port = 20;
     inline const double horizontal_wheel_diameter = lemlib::Omniwheel::NEW_2;
     inline const double horizontal_wheel_distance = 0;
@@ -59,8 +54,7 @@ namespace config {
     inline const double angular_large_error_range = 3;
     inline const double angular_large_error_range_timeout = 500;
     inline const double angular_slew = 0;
-
-} // namespace config
+}
 
 // Controller
 inline pros::Controller controller(pros::E_CONTROLLER_MASTER);
@@ -70,28 +64,23 @@ inline pros::MotorGroup leftMotorGroup(config::left_motor_ports, pros::MotorGear
 inline pros::MotorGroup rightMotorGroup(config::right_motor_ports, pros::MotorGearset::blue);
 inline pros::Motor intake(config::intake_motor_port, pros::MotorGearset::blue);
 inline pros::MotorGroup cascade(config::cascade_motor_ports, pros::MotorGearset::blue);
-inline pros::MotorGroup claw(config::claw_motor_ports, pros::MotorGearset::blue);
+inline pros::Motor claw(config::claw_motor_ports, pros::MotorGearset::blue);
 inline pros::Motor arm(config::arm_motor_port, pros::MotorGearset::blue, pros::v5::MotorUnits::degrees);
 
 // Drive train settings
 inline lemlib::Drivetrain driveTrain(&leftMotorGroup, &rightMotorGroup, config::dt_track_width, config::dt_wheel_diameter, config::dt_rpm, config::dt_horizontal_drift);
 
-// Pneumatics
-inline pros::adi::Pneumatics uprightMech(config::upright_ADI, false);
-
 // Imu
 inline pros::Imu imu(config::imu_port);
 
 // Tracking Wheels
-inline pros::Rotation verticalEncoder1(config::vertical_encoder_1_port);
-inline lemlib::TrackingWheel vertical1(&verticalEncoder1, config::vertical_wheel_1_diameter, config::vertical_wheel_1_distance);
-inline pros::Rotation verticalEncoder2(config::vertical_encoder_2_port);
-inline lemlib::TrackingWheel vertical2(&verticalEncoder2, config::vertical_wheel_2_diameter, config::vertical_wheel_2_distance);
+inline pros::Rotation verticalEncoder1(config::vertical_encoder_port);
+inline lemlib::TrackingWheel vertical1(&verticalEncoder1, config::vertical_wheel_diameter, config::vertical_wheel_distance);
 inline pros::Rotation horizontalEncoder(config::horizontal_encoder_port);
 inline lemlib::TrackingWheel horizontal(&horizontalEncoder, config::horizontal_wheel_diameter, config::horizontal_wheel_distance);
 
 // Sensors
-inline lemlib::OdomSensors odom(&vertical1, &vertical2, &horizontal, nullptr, &imu);
+inline lemlib::OdomSensors odom(&vertical1, nullptr, &horizontal, nullptr, &imu);
 
 // PID
 inline lemlib::ControllerSettings lateral_controller(config::lateral_kP, config::lateral_kI, config::lateral_kD, config::lateral_anti_windup, config::lateral_small_error_range, config::lateral_small_error_range_timeout, config::lateral_large_error_range, config::lateral_large_error_range_timeout, config::lateral_slew);
