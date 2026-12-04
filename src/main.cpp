@@ -48,7 +48,6 @@ void autonomous() {}
 // ?: score
 // ?: ?
 
-
 void opcontrol() {
 	int claw_position = 0;
 	
