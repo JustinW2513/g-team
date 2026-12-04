@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "",
+    "project_name": "GGFE",
     "target": "v5",
     "templates": {
       "LemLib": {
@@ -636,7 +636,8 @@
     },
     "upload_options": {
       "slot": 1,
-      "icon": "pros"
+      "icon": "pros",
+      "description": "GG Freaking Easy"
     },
     "use_early_access": false
   }

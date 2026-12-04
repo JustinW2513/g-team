@@ -1,7 +1,7 @@
 #include "main.h"
 #include "config.hpp"
 #include "pros/misc.h"
-#include <vector>
+#include "claw.hpp"
 
 /**
  * Runs initialization code. This occurs as soon as the program is started.
@@ -15,17 +15,21 @@ void initialize() {
 
 	cascade.set_brake_mode(pros::v5::MotorBrake::hold);
 
-	arm.set_brake_mode(pros::v5::MotorBrake::hold);
+	arm.set_brake_mode(pros::v5::MotorBrake::coast);
 	arm.tare_position();
+	claw.set_brake_mode(pros::v5::MotorBrake::coast);
+	claw.tare_position();
 	
 	pros::Task screenTask([&]() {
 		while (true) {
-			// print robot location to the brain screen
-			pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
-			pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
-			pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
-			// log position telemetry
-			lemlib::telemetrySink()->info("Chassis pose: {}", chassis.getPose());
+			// // print robot location to the brain screen
+			// pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
+			// pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
+			// pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
+			// // log position telemetry
+			// lemlib::telemetrySink()->info("Chassis pose: {}", chassis.getPose());
+			pros::lcd::print(0, "Arm pos: %f", arm.get_position());
+			pros::lcd::print(1, "Claw pos: %f", claw.get_position());
 			// delay to save resources
 			pros::delay(50);
 		}
@@ -85,6 +89,7 @@ void autonomous() {
  * operator control task will be stopped. Re-enabling the robot will restart the
  * task, not resume it from where it left off.
  */
+
 void opcontrol() {
 	// R2:Intake
 	// L2:outtake
@@ -93,10 +98,8 @@ void opcontrol() {
 	// Y: arm up / 90 then 45 
 	// right arrow: arm down
 
-	bool macro = true;
-	int level = 0;
-	std::vector<int> levels = {192, 288, 576, 864};
-
+	int claw_position = 0;
+	
 	while (true) {
 
 		// drivetrain
@@ -119,44 +122,13 @@ void opcontrol() {
 		} else {
 			cascade.brake();
 		}
-
-		if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)) {
-			uprightMech.toggle();
-		}
 		
-		if (macro) {
-			if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
-				if (level == 0) {
-					arm.move_absolute(192, 100);
-				} else if (level == 1) {
-					arm.move_absolute(288, 100);
-				} else if (arm.get_position() >= 570) {
-					arm.move_absolute(576, 100);
-				} else if (arm.get_position() >= 570) {
-					arm.move_absolute(864, 100);
-				}
-			}
-			if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
-				if (arm.get_position() <= 576) {
-					arm.move_absolute(0, 100);
-				} else if (arm.get_position() > 576) {
-					arm.move_absolute(576, 100);
-				}
-			}
-		} else {
-			if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_Y)) {
-				arm.move(75);
-			} else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
-				arm.move(-50);
-			} else {
-				arm.brake();
-			}
+		ClawPosition pos = claw_positions[claw_position];
+		claw.move_absolute(pos.claw, 100);
+		arm.move_absolute(pos.arm, 100);
+		if (std::abs(arm.get_position() - pos.arm) < 10 && std::abs(claw.get_position() - pos.claw) < 10) {
+			// The arm is in position
 		}
-
-		if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
-			macro = !macro;
-		}
-		
 
 		pros::delay(20); // Run for 20 ms then update
 	}

@@ -10,16 +10,16 @@ namespace config {
     inline int dt_rpm = 600;
     inline uint8_t dt_horizontal_drift = 2;
 
-    inline const std::initializer_list<int8_t> right_motor_ports = {-1, -12, };
-    inline const std::initializer_list<int8_t> left_motor_ports = {8, 15};
+    inline const std::initializer_list<int8_t> right_motor_ports = {-20, -10};
+    inline const std::initializer_list<int8_t> left_motor_ports = {11, 1};
 
     // Intake
-    inline const int8_t intake_motor_port = 11;
+    inline const int8_t intake_motor_port = 14;
 
     // Arm
     inline const std::initializer_list<int8_t> cascade_motor_ports = {4, -6}; // Cascade
-    inline const int8_t arm_motor_port = 14; // Arm
-    inline const int8_t claw_motor_ports = 5; // Claw
+    inline const int8_t arm_motor_port = 17; // Arm
+    inline const int8_t claw_motor_ports = 18; // Claw
 
 
     // Odom
