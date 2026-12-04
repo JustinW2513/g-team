@@ -3,12 +3,6 @@
 #include "pros/misc.h"
 #include "claw.hpp"
 
-/**
- * Runs initialization code. This occurs as soon as the program is started.
- *
- * All other competition modes are blocked by initialize; it is recommended
- * to keep execution time for this mode under a few seconds.
- */
 void initialize() {
 	pros::lcd::initialize();
 	chassis.calibrate();
@@ -36,68 +30,26 @@ void initialize() {
 	});
 }
 
-/**
- * Runs while the robot is in the disabled state of Field Management System or
- * the VEX Competition Switch, following either autonomous or opcontrol. When
- * the robot is enabled, this task will exit.
- */
 void disabled() {}
 
-/**
- * Runs after initialize(), and before autonomous when connected to the Field
- * Management System or the VEX Competition Switch. This is intended for
- * competition-specific initialization routines, such as an autonomous selector
- * on the LCD.
- *
- * This task will exit when the robot is enabled and autonomous or opcontrol
- * starts.
- */
 void competition_initialize() {}
 
-/**
- * Runs the user autonomous code. This function will be started in its own task
- * with the default priority and stack size whenever the robot is enabled via
- * the Field Management System or the VEX Competition Switch in the autonomous
- * mode. Alternatively, this function may be called in initialize or opcontrol
- * for non-competition testing purposes.
- *
- * If the robot is disabled or communications is lost, the autonomous task
- * will be stopped. Re-enabling the robot will restart the task, not re-start it
- * from where it left off.
- */
-void autonomous() {
-    // set position to x:0, y:0, heading:0
-    //chassis.setPose(0, 0, 0);
-    // turn to face heading 90 with a very long timeout
-	//chassis.turnToHeading(180, 1000);
-	//chassis.waitUntilDone();
-	//chassis.turnToHeading(0, 1000);
-    //chassis.moveToPoint(0, 20, 100000);
-	//auton();
-}
+void autonomous() {}
 
-/**
- * Runs the operator control code. This function will be started in its own task
- * with the default priority and stack size whenever the robot is enabled via
- * the Field Management System or the VEX Competition Switch in the operator
- * control mode.
- *
- * If no competition control is connected, this function will run immediately
- * following initialize().
- *
- * If the robot is disabled or communications is lost, the
- * operator control task will be stopped. Re-enabling the robot will restart the
- * task, not resume it from where it left off.
- */
+// button mapping (12 available buttons on the controller):
+// R2: intake (puts the claw in the intake position)
+// L2: outtake
+// R1: raise cascade
+// L1: lower cascade
+// 3x? claw positions (intake, score, hold)
+// ?: toggle lock
+// ?: side toggle
+// ?: goal align (hold to align with the nearest goal)
+// ?: score
+// ?: ?
+
 
 void opcontrol() {
-	// R2:Intake
-	// L2:outtake
-	// R1:raise cascade
-	// L1:lower cascade
-	// Y: arm up / 90 then 45 
-	// right arrow: arm down
-
 	int claw_position = 0;
 	
 	while (true) {
@@ -107,14 +59,6 @@ void opcontrol() {
         int right = controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_Y); // Y axis of the right joystick
 		chassis.tank(left, right); // tank drive
 
-		if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
-			intake.move(127);
-		} else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
-			intake.move(-127);
-		} else {
-			intake.move(0);
-		}
-
 		if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
 			cascade.move(127);
 		} else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
@@ -122,12 +66,24 @@ void opcontrol() {
 		} else {
 			cascade.brake();
 		}
+
+		if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
+			claw_position = 0; // move the arm to intake position
+		}
 		
 		ClawPosition pos = claw_positions[claw_position];
 		claw.move_absolute(pos.claw, 100);
 		arm.move_absolute(pos.arm, 100);
+
 		if (std::abs(arm.get_position() - pos.arm) < 10 && std::abs(claw.get_position() - pos.claw) < 10) {
 			// The arm is in position
+			if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
+				intake.move(127);
+			} else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
+				intake.move(-127);
+			} else {
+				intake.move(0);
+			}
 		}
 
 		pros::delay(20); // Run for 20 ms then update
