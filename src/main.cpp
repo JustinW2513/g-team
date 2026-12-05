@@ -15,23 +15,20 @@ void initialize() {
 	arm.tare_position();
 	claw.set_brake_mode(pros::v5::MotorBrake::coast);
 	claw.tare_position();
-
-	optical_sensor.set_led_pwm(100);
 	
 	pros::Task screenTask([&]() {
 		while (true) {
 			// // print robot location to the brain screen
-			// pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
-			// pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
-			// pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
+			pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
+			pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
+			pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
+			pros::lcd::print(5, "Theta imu: %f", imu.get_heading()); // heading
+			pros::lcd::print(3, "left: %f", vertical1.getDistanceTraveled());
+			pros::lcd::print(4, "right: %f", vertical2.getDistanceTraveled());
 			// // log position telemetry
-			// lemlib::telemetrySink()->info("Chassis pose: {}", chassis.getPose());
+			// lemlib::telemetrySink()->info("Chassis poåse: {}", chassis.getPose());
 			// pros::lcd::print(0, "Arm pos: %f", arm.get_position());
 			// pros::lcd::print(1, "Claw pos: %f", claw.get_position());
-			pros::c::optical_rgb_s_t color = optical_sensor.get_rgb();
-			pros::lcd::print(0, "Red: %f", color.red);
-			pros::lcd::print(1, "Green: %f", color.green);
-			pros::lcd::print(2, "Blue: %f", color.blue);
 
 			// delay to save resources
 			pros::delay(50);
@@ -43,28 +40,9 @@ void disabled() {}
 
 void competition_initialize() {}
 
-bool compareColor(pros::c::optical_rgb_s_t color1, pros::c::optical_rgb_s_t color2, int tolerance) {
-	return (std::abs(color1.red - color2.red) <= tolerance &&
-			std::abs(color1.green - color2.green) <= tolerance &&
-			std::abs(color1.blue - color2.blue) <= tolerance);
-}
-
-bool isRed() {
-	double hue = optical_sensor.get_hue();
-
-	return hue < 15.0 || hue > 345.0;
-}
-
-bool isBlue() {
-	double hue = optical_sensor.get_hue();
-
-	return hue > 180.0 && hue < 240.0;
-}
-
 void autonomous() {
-	pros::c::optical_rgb_s_t rgb_value;
-	while (true) {
-		if (isBlue()) break;
+	chassis.setPose(0, 0, 0);
+	/*for (int i = 0; i < 2; i++) {
 		chassis.tank(-127, -127);
 		pros::delay(250);
 		chassis.tank(127, 127);
@@ -76,7 +54,9 @@ void autonomous() {
 	}
 	chassis.tank(-50, -50);
 	pros::delay(500);
-	chassis.tank(0, 0);
+	chassis.tank(0, 0);*/
+	chassis.moveToPoint(0, 10, 1000);
+
 }
 
 // button mapping (12 available buttons on the controller):

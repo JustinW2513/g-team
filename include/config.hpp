@@ -26,10 +26,10 @@ namespace config {
     inline const int8_t imu_port = 2;
     inline const int8_t vertical_encoder_1_port = 3;
     inline const double vertical_wheel_1_diameter = lemlib::Omniwheel::NEW_2;
-    inline const double vertical_wheel_1_distance = 0;
-    // inline const int8_t vertical_encoder_2_port = 9;
-    // inline const double vertical_wheel_2_diameter = lemlib::Omniwheel::NEW_2;
-    // inline const double vertical_wheel_2_distance = 0;
+    inline const double vertical_wheel_1_distance = -5.0 / 2.0;
+    inline const int8_t vertical_encoder_2_port = -9;
+    inline const double vertical_wheel_2_diameter = lemlib::Omniwheel::NEW_2;
+    inline const double vertical_wheel_2_distance = 5.0 / 2.0;
 
     // Lateral PID
     inline const double lateral_kP = 10;
@@ -61,7 +61,6 @@ inline pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
 // Toggle
 pros::adi::Pneumatics toggleLock = pros::adi::Pneumatics('H', false);
-pros::Optical optical_sensor(13);
 
 // Motors
 inline pros::MotorGroup leftMotorGroup(config::left_motor_ports, pros::MotorGearset::blue);
@@ -80,11 +79,11 @@ inline pros::Imu imu(config::imu_port);
 // Tracking Wheels
 inline pros::Rotation verticalEncoder1(config::vertical_encoder_1_port);
 inline lemlib::TrackingWheel vertical1(&verticalEncoder1, config::vertical_wheel_1_diameter, config::vertical_wheel_1_distance);
-// inline pros::Rotation verticalEncoder2(config::vertical_encoder_2_port);
-// inline lemlib::TrackingWheel vertical2(&verticalEncoder2, config::vertical_wheel_2_diameter, config::vertical_wheel_2_distance);
+inline pros::Rotation verticalEncoder2(config::vertical_encoder_2_port);
+inline lemlib::TrackingWheel vertical2(&verticalEncoder2, config::vertical_wheel_2_diameter, config::vertical_wheel_2_distance);
 
 // Sensors
-inline lemlib::OdomSensors odom(&vertical1, nullptr, nullptr, nullptr, &imu);
+inline lemlib::OdomSensors odom(&vertical1, &vertical2, nullptr, nullptr, &imu);
 
 // PID
 inline lemlib::ControllerSettings lateral_controller(config::lateral_kP, config::lateral_kI, config::lateral_kD, config::lateral_anti_windup, config::lateral_small_error_range, config::lateral_small_error_range_timeout, config::lateral_large_error_range, config::lateral_large_error_range_timeout, config::lateral_slew);
