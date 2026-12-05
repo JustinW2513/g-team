@@ -49,8 +49,8 @@ namespace config {
     inline const double angular_kD = 10;
 
     inline const double angular_anti_windup = 3;
-    inline const double angular_small_error_range = 1;
-    inline const double angular_small_error_range_timeout = 000;
+    inline const double angular_small_error_range = 4;
+    inline const double angular_small_error_range_timeout = 100;
     inline const double angular_large_error_range = 3;
     inline const double angular_large_error_range_timeout = 500;
     inline const double angular_slew = 0;

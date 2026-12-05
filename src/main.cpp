@@ -42,21 +42,23 @@ void competition_initialize() {}
 
 void autonomous() {
 	chassis.setPose(0, 0, 0);
-	/*for (int i = 0; i < 2; i++) {
-		chassis.tank(-127, -127);
-		pros::delay(250);
-		chassis.tank(127, 127);
-		pros::delay(500);
-		chassis.tank(-50, -50);
-		pros::delay(150);
-		chassis.tank(0, 0);
-		pros::delay(750);
-	}
+	// for (int i = 0; i < 2; i++) {
+	// 	chassis.tank(-127, -127);
+	// 	pros::delay(250);
+	// 	chassis.tank(127, 127);
+	// 	pros::delay(500);
+	// 	chassis.tank(-50, -50);
+	// 	pros::delay(150);
+	// 	chassis.tank(0, 0);
+	// 	pros::delay(750);
+	// }
 	chassis.tank(-50, -50);
 	pros::delay(500);
-	chassis.tank(0, 0);*/
-	chassis.moveToPoint(0, 10, 1000);
-
+	chassis.tank(0, 0);
+	chassis.turnToPoint(30, -10, 5000, {.forwards = false}, true);
+	pros::delay(1000);
+	chassis.cancelAllMotions();
+	chassis.moveToPoint(30, -10, 5000, {.forwards = false}, true);
 }
 
 // button mapping (12 available buttons on the controller):
@@ -119,12 +121,17 @@ void opcontrol() {
 					claw.move_absolute(pos.claw, 100);
 				}
 			}
+		} else if (claw_position == 2) {
+			// Hold is very special because it's special iykyk
+			claw.move_absolute(pos.claw, 100);
+			if (std::abs(claw.get_position() - pos.claw) < 10) {
+				arm.move_absolute(pos.arm, 100);
+			}
 		} else {
 			claw.move_absolute(pos.claw, 100);
 			arm.move_absolute(pos.arm, 100);
 		}
-
-		// The arm is in position
+		
 		if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
 			intake.move(127);
 		} else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
